@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "Expense": {
+      "title": "Expense",
+      "description": "An individual expense entry associated with one of the three target categories.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the expense."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount spent in RM."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["food", "cigarettes", "fun", "bills", "petrol", "income"],
+          "description": "Spending category tag: 'food', 'cigarettes', 'fun', 'bills', 'petrol' or 'income'."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional memo or notes about the item or outing."
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Firestore Timestamp recording when the expense was created."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "withdrawal", "income"],
+          "description": "Flag indicating if this is a standard expense, external withdrawal, or manual income deposit."
+        }
+      },
+      "required": ["id", "amount", "category", "notes", "createdAt"]
+    },
+    "MonthlyBudget": {
+      "title": "MonthlyBudget",
+      "description": "Active target limits configuration and surplus rollover storage for a specific month.",
+      "type": "object",
+      "properties": {
+        "foodAlloc": {
+          "type": "number",
+          "description": "Food budget allocation (default: 600)."
+        },
+        "cigsAlloc": {
+          "type": "number",
+          "description": "Cigarettes budget allocation (default: 200)."
+        },
+        "funBaseAlloc": {
+          "type": "number",
+          "description": "Fun budget baseline allocation (default: 590)."
+        },
+        "petrolAlloc": {
+          "type": "number",
+          "description": "Petrol budget allocation (default: 200)."
+        },
+        "funSurplusRollover": {
+          "type": "number",
+          "description": "Rollover surplus transferred from previous month leftovers (default: 0)."
+        },
+        "hasRoutedSurplus": {
+          "type": "boolean",
+          "description": "Whether the user already routed their leftover surplus for this month."
+        },
+        "surplusAmount": {
+          "type": "number",
+          "description": "The total unspent surplus from the prior month."
+        },
+        "funSplitAmount": {
+          "type": "number",
+          "description": "Portion of surplus routed directly to Fun pool."
+        },
+        "customCategoryName": {
+          "type": "string",
+          "description": "Name of the temporary custom budget category pot."
+        },
+        "customCategoryAlloc": {
+          "type": "number",
+          "description": "Portion of surplus routed to the temporary custom budget pot."
+        },
+        "savingsAlloc": {
+          "type": "number",
+          "description": "Portion of surplus marked as transferred to separate savings pool."
+        }
+      },
+      "required": ["foodAlloc", "cigsAlloc", "funBaseAlloc", "funSurplusRollover"]
+    },
+    "CustomCategory": {
+      "title": "CustomCategory",
+      "description": "A user-defined permanent savings vault or budget category.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The category ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Custom category name."
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Firestore Timestamp recording when the category was created."
+        }
+      },
+      "required": ["name"]
+    },
+    "TradingEquityRecord": {
+      "title": "TradingEquityRecord",
+      "description": "Permanent record storing trading equity balance.",
+      "type": "object",
+      "properties": {
+        "balance": {
+          "type": "number",
+          "description": "Total accumulated trading capital equity balance in RM."
+        },
+        "updatedAt": {
+          "type": "object",
+          "description": "Firestore Timestamp recording when the balance was last updated."
+        }
+      },
+      "required": ["balance"]
+    },
+    "PendingClaim": {
+      "title": "PendingClaim",
+      "description": "A pending reimbursable business expense claim.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The claim ID."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount spent in RM."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Description of the claim trip."
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Firestore Timestamp recording when the claim was logged."
+        }
+      },
+      "required": ["id", "amount", "notes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Historical transactions logged by the user, nested underneath their authenticated user ID."
+    },
+    "/users/{userId}/monthly_budgets/{monthId}": {
+      "schema": "MonthlyBudget",
+      "description": "Customized periodic budget limits and calculated reward rollover amounts indexed by YYYY-MM."
+    },
+    "/users/{userId}/custom_categories/{categoryId}": {
+      "schema": "CustomCategory",
+      "description": "All permanent custom vaults or custom categories created by the user."
+    },
+    "/users/{userId}/trading_equity/{docId}": {
+      "schema": "TradingEquityRecord",
+      "description": "Permanent trading equity record."
+    },
+    "/users/{userId}/pending_claims/{claimId}": {
+      "schema": "PendingClaim",
+      "description": "Pending reimbursable business expense claims."
+    }
+  }
+}

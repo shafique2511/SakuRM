@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable, hardened security primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidExpense(expense) {
+      return expense.amount is number 
+        && expense.category is string 
+        && expense.notes is string
+        && expense.notes.size() <= 120;
+    }
+
+    function isValidBudget(budget) {
+      return budget.foodAlloc is number
+        && budget.foodAlloc >= 0
+        && budget.cigsAlloc is number
+        && budget.cigsAlloc >= 0
+        && budget.funBaseAlloc is number
+        && budget.funBaseAlloc >= 0
+        && budget.funSurplusRollover is number
+        && budget.funSurplusRollover >= 0
+        && (!('petrolAlloc' in budget) || (budget.petrolAlloc is number && budget.petrolAlloc >= 0))
+        && (!('billsAlloc' in budget) || (budget.billsAlloc is number && budget.billsAlloc >= 0));
+    }
+
+    // 2. Fortress collection validation gate
+    match /users/{userId}/expenses/{expenseId} {
+      allow read: if isOwner(userId);
+      
+      allow create: if isOwner(userId)
+        && isValidId(expenseId)
+        && isValidExpense(request.resource.data)
+        && request.resource.data.createdAt != null;
+        
+      allow update: if isOwner(userId)
+        && isValidId(expenseId)
+        && isValidExpense(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt; // Enforces "Immortal Field" constraint
+        
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/monthly_budgets/{monthId} {
+      allow read: if isOwner(userId);
+      
+      allow create: if isOwner(userId)
+        && isValidId(monthId)
+        && isValidBudget(request.resource.data);
+        
+      allow update: if isOwner(userId)
+        && isValidId(monthId)
+        && isValidBudget(request.resource.data);
+        
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/custom_categories/{categoryId} {
+      allow read: if isOwner(userId);
+      
+      allow create, update: if isOwner(userId)
+        && isValidId(categoryId)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100;
+        
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/trading_equity/{docId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && isValidId(docId)
+        && request.resource.data.balance is number;
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/pending_claims/{claimId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && isValidId(claimId)
+        && request.resource.data.amount is number
+        && request.resource.data.notes is string;
+      allow delete: if isOwner(userId);
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "short_name": "SakuRM",
+  "name": "SakuRM: Personal Monthly Finance Pool Tracker",
+  "description": "Minimalist pocket budget pool to track RM1,390 across specific categories.",
+  "id": "/?source=pwa",
+  "start_url": "/?source=pwa",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#0f172a",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "https://img.icons8.com/color/192/000000/google-wallet.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "https://img.icons8.com/color/512/000000/google-wallet.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "https://img.icons8.com/color/512/000000/google-wallet.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}
